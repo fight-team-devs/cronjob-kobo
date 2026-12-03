@@ -6,7 +6,6 @@ import hashlib
 from datetime import datetime
 import requests
 from requests.auth import HTTPBasicAuth
-import cloudscraper
 from bs4 import BeautifulSoup
 from ebooklib import epub
 from PIL import Image
@@ -25,20 +24,13 @@ DEFAULT_SLUG = "chuyen-tro-linh-tinhtm.17"
 DEFAULT_LIMIT = 10
 MAX_PAGES_PER_THREAD = 10
 
-scraper = cloudscraper.create_scraper(
-    browser={'browser': 'chrome', 'platform': 'windows', 'desktop': True}
-)
+from curl_cffi import requests as cffi_requests
 
-# Cấu hình Proxy cho cloudscraper nếu có
-active_proxy = os.environ.get("PROXY_URL") or PROXY_URL
+# Thay vì cloudscraper.create_scraper(), dùng session giả lập Chrome 124
+scraper = cffi_requests.Session(impersonate="chrome124")
 if active_proxy:
-    scraper.proxies = {
-        "http": active_proxy,
-        "https": active_proxy,
-    }
-    print(">>> Đang kết nối qua Proxy...", flush=True)
-else:
-    print(">>> Đang kết nối trực tiếp (Không dùng Proxy)...", flush=True)
+    scraper.proxies = {"http": active_proxy, "https": active_proxy}
+
 
 downloaded_images = {}
 
