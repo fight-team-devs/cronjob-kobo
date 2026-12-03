@@ -25,7 +25,7 @@ DEFAULT_LIMIT = 10
 MAX_PAGES_PER_THREAD = 10
 
 from curl_cffi import requests as cffi_requests
-
+active_proxy = os.environ.get("PROXY_URL") or PROXY_URL
 # Thay vì cloudscraper.create_scraper(), dùng session giả lập Chrome 124
 scraper = cffi_requests.Session(impersonate="chrome124")
 if active_proxy:
