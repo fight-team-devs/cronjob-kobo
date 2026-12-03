@@ -1,6 +1,6 @@
 requests
 PySocks
-cloudscraper
+curl_cffi
 beautifulsoup4
 EbookLib
 Pillow
