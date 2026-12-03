@@ -31,4 +31,4 @@ jobs:
           WEBDAV_USER: ${{ secrets.WEBDAV_USER }}
           WEBDAV_PASS: ${{ secrets.WEBDAV_PASS }}
         run: |
-          python uploadwebdav.py chuyen-tro-linh-tinhtm.17 50
+          python uploadwebdav.py chuyen-tro-linh-tinhtm.17 1
