@@ -12,11 +12,12 @@ from ebooklib import epub
 from PIL import Image
 
 # ==============================================================================
-# CẤU HÌNH WEBDAV ĐỂ TEST DƯỚI LOCAL (Điền thông tin của bạn vào 3 dòng dưới)
+# CẤU HÌNH WEBDAV & PROXY (Ưu tiên lấy từ GitHub Secrets / Biến môi trường)
 # ==============================================================================
-WEBDAV_URL = "https://app.koofr.net/dav/Koofr"   # Thay bằng link thư mục WebDAV của bạn
-WEBDAV_USER = "dominhngoc1995hy@gmail.com"              # Thay bằng email/username WebDAV
-WEBDAV_PASS = "av103yzinoprml9b"       # Thay bằng App Password của WebDAV
+WEBDAV_URL = ""   # Để trống khi đẩy lên GitHub, điền trong GitHub Secrets
+WEBDAV_USER = ""  # Để trống khi đẩy lên GitHub, điền trong GitHub Secrets
+WEBDAV_PASS = ""  # Để trống khi đẩy lên GitHub, điền trong GitHub Secrets
+PROXY_URL = ""    # Định dạng: http://user:pass@ip:port hoặc socks5h://user:pass@ip:port
 # ==============================================================================
 
 BASE_URL = "https://voz.vn"
@@ -27,6 +28,17 @@ MAX_PAGES_PER_THREAD = 10
 scraper = cloudscraper.create_scraper(
     browser={'browser': 'chrome', 'platform': 'windows', 'desktop': True}
 )
+
+# Cấu hình Proxy cho cloudscraper nếu có
+active_proxy = os.environ.get("PROXY_URL") or PROXY_URL
+if active_proxy:
+    scraper.proxies = {
+        "http": active_proxy,
+        "https": active_proxy,
+    }
+    print(">>> Đang kết nối qua Proxy...", flush=True)
+else:
+    print(">>> Đang kết nối trực tiếp (Không dùng Proxy)...", flush=True)
 
 downloaded_images = {}
 
@@ -83,7 +95,7 @@ def download_image(img_url, folder="images", min_size=50, max_width=800, quality
         return file_name
 
     try:
-        res = scraper.get(img_url, timeout=10)
+        res = scraper.get(img_url, timeout=15)
         if res.status_code != 200:
             return None
 
@@ -114,6 +126,8 @@ def download_image(img_url, folder="images", min_size=50, max_width=800, quality
         return file_name
     except Exception:
         return None
+
+
 def get_latest_threads(forum_url, limit=DEFAULT_LIMIT, max_allowed_pages=20):
     print(f"Đang tải danh sách {limit} bài viết mới nhất từ: {forum_url}", flush=True)
 
@@ -123,7 +137,16 @@ def get_latest_threads(forum_url, limit=DEFAULT_LIMIT, max_allowed_pages=20):
     page_index = 1
 
     while current_page_url and len(threads) < limit:
-        response = scraper.get(current_page_url)
+        try:
+            response = scraper.get(current_page_url, timeout=20)
+        except Exception as e:
+            print(f"[!] Lỗi kết nối tới VOZ (kiểm tra lại Proxy): {e}", flush=True)
+            break
+
+        if response.status_code != 200:
+            print(f"[!] VOZ trả về mã lỗi HTTP {response.status_code} (có thể Proxy bị Cloudflare chặn).", flush=True)
+            break
+
         soup = BeautifulSoup(response.text, 'html.parser')
 
         if page_index == 1:
@@ -132,6 +155,7 @@ def get_latest_threads(forum_url, limit=DEFAULT_LIMIT, max_allowed_pages=20):
 
         thread_items = soup.select('.structItem--thread')
         if not thread_items:
+            print("[!] Không tìm thấy danh sách bài viết (HTML trả về không đúng trang VOZ).", flush=True)
             break
 
         for item in thread_items:
@@ -184,7 +208,12 @@ def get_thread_content(thread_url):
             break
 
         print(f"  -> Đang lấy nội dung trang {page_num}: {current_url}", flush=True)
-        response = scraper.get(current_url)
+        try:
+            response = scraper.get(current_url, timeout=20)
+        except Exception as e:
+            print(f"  [!] Lỗi tải trang {page_num}: {e}", flush=True)
+            break
+
         soup = BeautifulSoup(response.text, 'html.parser')
 
         posts = soup.select('article.message--post')
@@ -301,8 +330,8 @@ def upload_to_webdav(local_filepath):
     user = os.environ.get("WEBDAV_USER") or WEBDAV_USER
     password = os.environ.get("WEBDAV_PASS") or WEBDAV_PASS
 
-    if not url or "email_cua_ban" in user:
-        print("[!] Bạn chưa điền thông tin WEBDAV_URL / WEBDAV_USER / WEBDAV_PASS ở đầu file!", flush=True)
+    if not url or not user or not password:
+        print("[!] Thiếu thông tin WEBDAV_URL / WEBDAV_USER / WEBDAV_PASS!", flush=True)
         return
 
     filename = os.path.basename(local_filepath)
@@ -338,6 +367,11 @@ if __name__ == "__main__":
 
     forum_title, latest_threads = get_latest_threads(target_url, limit=post_limit)
     print(f"Danh mục: {forum_title} | Đã gom đủ {len(latest_threads)} bài.", flush=True)
+
+    # Nếu không gom được bài nào (do lỗi mạng/Cloudflare) thì dừng luôn, không tạo file epub rỗng
+    if not latest_threads:
+        print("[!] Dừng chương trình vì không lấy được bài viết nào.", flush=True)
+        sys.exit(1)
 
     for idx, thread in enumerate(latest_threads, 1):
         print(f"\n[{idx}/{len(latest_threads)}] Đang xử lý thớt: {thread['title']}", flush=True)

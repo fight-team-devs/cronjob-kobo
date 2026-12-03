@@ -1,4 +1,5 @@
 requests
+PySocks
 cloudscraper
 beautifulsoup4
 EbookLib

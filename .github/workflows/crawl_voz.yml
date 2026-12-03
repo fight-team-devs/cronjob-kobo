@@ -4,7 +4,6 @@ on:
   schedule:
     # Chạy vào 00:00 UTC (07:00 sáng giờ VN) cách 2 ngày một lần
     - cron: '0 0 */2 * *'
-  # Cho phép bấm nút chạy thủ công bất cứ lúc nào để test
   workflow_dispatch:
 
 jobs:
@@ -30,5 +29,6 @@ jobs:
           WEBDAV_URL: ${{ secrets.WEBDAV_URL }}
           WEBDAV_USER: ${{ secrets.WEBDAV_USER }}
           WEBDAV_PASS: ${{ secrets.WEBDAV_PASS }}
+          PROXY_URL: ${{ secrets.PROXY_URL }}
         run: |
-          python uploadwebdav.py
+          python uploadwebdav.py chuyen-tro-linh-tinhtm.17 3
