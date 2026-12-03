@@ -1,0 +1,5 @@
+requests
+cloudscraper
+beautifulsoup4
+EbookLib
+Pillow
