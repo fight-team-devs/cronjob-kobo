@@ -31,4 +31,4 @@ jobs:
           WEBDAV_USER: ${{ secrets.WEBDAV_USER }}
           WEBDAV_PASS: ${{ secrets.WEBDAV_PASS }}
         run: |
-          python uploadwebdav_h6axIg.py
+          python uploadwebdav.py
