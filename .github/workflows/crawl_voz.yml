@@ -3,7 +3,7 @@ name: Crawl VOZ to WebDAV
 on:
   schedule:
     # Chạy vào 14:15 UTC (tức 21:15 tối giờ Việt Nam) vào Thứ 2 (1), Thứ 4 (3), Thứ 6 (5)
-    - cron: '15 14 * * 1,3,5'
+    - cron: '50 14 * * 5'
   workflow_dispatch:
 
 jobs:
