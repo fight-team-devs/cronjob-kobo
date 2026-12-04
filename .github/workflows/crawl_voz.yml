@@ -2,8 +2,8 @@ name: Crawl VOZ to WebDAV
 
 on:
   schedule:
-    # Chạy vào 00:00 UTC (07:00 sáng giờ VN) cách 2 ngày một lần
-    - cron: '0 0 */2 * *'
+    # Chạy vào 14:15 UTC (tức 21:15 tối giờ Việt Nam) vào Thứ 2 (1), Thứ 4 (3), Thứ 6 (5)
+    - cron: '15 14 * * 1,3,5'
   workflow_dispatch:
 
 jobs:
@@ -24,11 +24,38 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run crawler script
+      - name: Crawl Chuyen tro linh tinh (30 bai)
+        continue-on-error: true
         env:
           WEBDAV_URL: ${{ secrets.WEBDAV_URL }}
           WEBDAV_USER: ${{ secrets.WEBDAV_USER }}
           WEBDAV_PASS: ${{ secrets.WEBDAV_PASS }}
           PROXY_URL: ${{ secrets.PROXY_URL }}
-        run: |
-          python uploadwebdav.py chuyen-tro-linh-tinhtm.17 3
+        run: python uploadwebdav.py chuyen-tro-linh-tinhtm.17 30
+
+      - name: Crawl From f17 with love (30 bai)
+        continue-on-error: true
+        env:
+          WEBDAV_URL: ${{ secrets.WEBDAV_URL }}
+          WEBDAV_USER: ${{ secrets.WEBDAV_USER }}
+          WEBDAV_PASS: ${{ secrets.WEBDAV_PASS }}
+          PROXY_URL: ${{ secrets.PROXY_URL }}
+        run: python uploadwebdav.py from-f17-with-love.69 30
+
+      - name: Crawl Diem bao (30 bai)
+        continue-on-error: true
+        env:
+          WEBDAV_URL: ${{ secrets.WEBDAV_URL }}
+          WEBDAV_USER: ${{ secrets.WEBDAV_USER }}
+          WEBDAV_PASS: ${{ secrets.WEBDAV_PASS }}
+          PROXY_URL: ${{ secrets.PROXY_URL }}
+        run: python uploadwebdav.py diem-bao.33 30
+
+      - name: Crawl Lap trinh CNTT (20 bai)
+        continue-on-error: true
+        env:
+          WEBDAV_URL: ${{ secrets.WEBDAV_URL }}
+          WEBDAV_USER: ${{ secrets.WEBDAV_USER }}
+          WEBDAV_PASS: ${{ secrets.WEBDAV_PASS }}
+          PROXY_URL: ${{ secrets.PROXY_URL }}
+        run: python uploadwebdav.py lap-trinh-cntt.91 20
